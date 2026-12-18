@@ -86,7 +86,7 @@ Acknowledgements
 ----------------
 
 
-pyspextool was developed by Michael Cushing, Adam Burgaser, Kelle Cruz, Christopher Theissen, Cristina Thomas, Chihchun "Dino" Hsu, and John Rayner, with contributions by Christian Aganze, Vivian Liu, Jean Marroquin, anf Evan Watson.
+pyspextool was developed by Michael Cushing, Adam Burgasser, Kelle Cruz, Christopher Theissen, Cristina Thomas, Chihchun "Dino" Hsu, and John Rayner, with contributions by Christian Aganze, Vivian Liu, Jean Marroquin, and Evan Watson.
 
 This project has been supported by the National Aeronautics and Space Administration under Grant No. 80NSSC22K0490.
 
