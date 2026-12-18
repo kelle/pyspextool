@@ -3,11 +3,11 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-.. _Rayner et al. (2003): https://scixplorer.org/abs/2003PASP..115..362R/abstract`
-.. _SpeX spectrograph: https://scixplorer.org/abs/2003PASP..115..362R/abstract`
-.. _Cushing et al. (2004): https://scixplorer.org/abs/2004PASP..116..362C/abstract`
-.. _Spextool: https://scixplorer.org/abs/2004PASP..116..362C/abstract`
-.. _Cushing et al. (2026): https://zenodo.org/records/24667362`
+.. _Rayner et al. (2003): https://scixplorer.org/abs/2003PASP..115..362R/abstract
+.. _SpeX spectrograph: https://scixplorer.org/abs/2003PASP..115..362R/abstract
+.. _Cushing et al. (2004): https://scixplorer.org/abs/2004PASP..116..362C/abstract
+.. _Spextool: https://scixplorer.org/abs/2004PASP..116..362C/abstract
+.. _Cushing et al. (2026): https://doi.org/10.5281/zenodo.15122940
 
 pyspextool: The python SpeX reduction pipeline
 ===============================================
@@ -76,7 +76,10 @@ Citing pyspextool
 -----------------
 
 
-The authors are currently finalizing a JOSS publication for the code; meanwhile, please consider citing the Zenodo link for the most recent code version: `Cushing et al. (2026)`_ 
+The authors are currently finalizing a JOSS publication for the code; meanwhile, please cite the software using its Zenodo DOI, `Cushing et al. (2026)`_, which always points to the latest version.
+The "Cite this repository" button in the sidebar of the `GitHub repository <https://github.com/pyspextool/pyspextool>`_ gives the citation in APA and BibTeX formats.
+
+pyspextool is based on the IDL Spextool package, so please also cite `Cushing et al. (2004)`_.
 
 
 Acknowledgements
