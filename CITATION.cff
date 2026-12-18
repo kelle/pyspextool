@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use pyspextool, please cite it using the metadata below."
 type: software
 title: "pyspextool"
-abstract: "Python package for reducing data from the IRTF SpeX spectrograph."
+abstract: "Python package for reducing data from the IRTF SpeX and uSpeX spectrographs. It is a Python version of the IDL Spextool package (Cushing et al. 2004)."
 authors:
   - given-names: Michael
     family-names: Cushing
@@ -22,8 +22,27 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.15122940"
     description: "Zenodo concept DOI (all versions)"
-  - type: doi
-    value: "10.5281/zenodo.25337608"
-    description: "Zenodo DOI for v3.0.1"
 repository-code: "https://github.com/pyspextool/pyspextool"
 license: BSD-3-Clause
+keywords:
+  - astronomy
+  - spectroscopy
+  - infrared
+  - data reduction
+  - IRTF
+  - SpeX
+references:
+  - type: article
+    title: "Spextool: A Spectral Extraction Package for SpeX, a 0.8-5.5 Micron Cross-Dispersed Spectrograph"
+    authors:
+      - given-names: Michael C.
+        family-names: Cushing
+      - given-names: William D.
+        family-names: Vacca
+      - given-names: John T.
+        family-names: Rayner
+    journal: "Publications of the Astronomical Society of the Pacific"
+    year: 2004
+    volume: 116
+    start: 362
+    doi: "10.1086/382907"

@@ -1,6 +1,15 @@
 # pySpextool
 Python code to reduce data obtained with the SpeX spectrograph.
 
+## Citing pyspextool
+
+If you use pyspextool, please cite the software using its Zenodo DOI,
+[10.5281/zenodo.15122940](https://doi.org/10.5281/zenodo.15122940), which always points to the latest version.
+The "Cite this repository" button in the sidebar of the GitHub repository gives the citation in APA and BibTeX formats.
+
+pyspextool is based on the IDL Spextool package, so please also cite
+[Cushing et al. (2004)](https://scixplorer.org/abs/2004PASP..116..362C/abstract).
+
 # Recommended Installation Instructions
 
 1) Setup your computer and install miniforge, if you haven't already.
