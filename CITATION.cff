@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use pyspextool, please cite it using the metadata below."
+type: software
+title: "pyspextool"
+abstract: "Python package for reducing data from the IRTF SpeX spectrograph."
+authors:
+  - given-names: Michael
+    family-names: Cushing
+  - given-names: Adam
+    family-names: Burgasser
+    affiliation: "UC San Diego"
+  - given-names: Kelle
+    family-names: Cruz
+    affiliation: "CUNY Hunter College"
+  - given-names: Chris
+    family-names: Theissen
+  - given-names: Dino Chih-Chun
+    family-names: Hsu
+    affiliation: "Northwestern University"
+version: "3.0.1"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.15122940"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.15122940"
+    description: "Zenodo concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25337608"
+    description: "Zenodo DOI for v3.0.1"
+repository-code: "https://github.com/pyspextool/pyspextool"
+license: BSD-3-Clause
