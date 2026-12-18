@@ -17,8 +17,6 @@ authors:
   - given-names: Dino Chih-Chun
     family-names: Hsu
     affiliation: "Northwestern University"
-version: "3.0.1"
-date-released: "2026-12-17"
 doi: "10.5281/zenodo.15122940"
 identifiers:
   - type: doi
