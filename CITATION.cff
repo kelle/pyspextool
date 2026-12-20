@@ -4,19 +4,24 @@ type: software
 title: "pyspextool"
 abstract: "Python package for reducing data from the IRTF SpeX and uSpeX spectrographs. It is a Python version of the IDL Spextool package (Cushing et al. 2004)."
 authors:
-  - given-names: Michael
-    family-names: Cushing
-  - given-names: Adam
-    family-names: Burgasser
+  - family-names: Cushing
+    given-names: Michael
+    orcid: "https://orcid.org/0000-0001-7780-3352"
+  - family-names: Burgasser
+    given-names: Adam
     affiliation: "UC San Diego"
-  - given-names: Kelle
-    family-names: Cruz
+    orcid: "https://orcid.org/0000-0002-6523-9536"
+  - family-names: Cruz
+    given-names: Kelle
     affiliation: "CUNY Hunter College"
-  - given-names: Chris
-    family-names: Theissen
-  - given-names: Dino Chih-Chun
-    family-names: Hsu
+    orcid: "https://orcid.org/0000-0002-1821-0650"
+  - family-names: Theissen
+    given-names: Christopher
+    orcid: "https://orcid.org/0000-0002-9807-5435"
+  - family-names: Hsu
+    given-names: Chih-chun
     affiliation: "Northwestern University"
+    orcid: "https://orcid.org/0000-0002-5370-7494"
 doi: "10.5281/zenodo.15122940"
 identifiers:
   - type: doi

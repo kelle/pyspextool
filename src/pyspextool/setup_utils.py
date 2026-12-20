@@ -11,27 +11,9 @@ from pyspextool.io.check import check_parameter, check_path, check_file
 from pyspextool.io import toml
 from pyspextool.pyspextoolerror import pySpextoolError
 from importlib.resources import files  # Python 3.10+
-from importlib.metadata import version, PackageNotFoundError
-
-parent_logger = logging.getLogger("pyspextool")
-parent_logger.setLevel(
-    logging.DEBUG
-)  # Set the default level of the parent logger
+from pyspextool import __version__
 
 logger = logging.getLogger(__name__)
-logger.debug(
-    f"Logger level: {logging.getLevelName(logger.getEffectiveLevel()) }"
-)
-
-msg = f"logger.parent.name: {logger.parent.name}, logger.parent.level: {logger.parent.level}"
-logger.debug(msg)
-
-
-try:
-    __version__ = version("pyspextool")
-except PackageNotFoundError:
-    # package is not installed
-    pass
 
 
 mishu = pooch.create(
@@ -53,9 +35,11 @@ def pyspextool_setup(
     cal_path: str = None,
     proc_path: str = None,
     qa_path: str = None,
+    toml_path:str=None,
     raw_fits_extension: str = None,
     raw_fits_suffix: str = None,
     verbose: bool = None,
+    debug: bool = False,
     qa_show: bool = None,
     qa_showscale: float = None,
     qa_showblock: bool = None,
@@ -83,6 +67,10 @@ def pyspextool_setup(
     qa_path : str, optional
         If qa_write is True, this is the path where the files will be written.
 
+    toml_path : str, optional
+        This is the path where users put toml files to override pySpextool 
+        defaults.
+
     raw_fits_extension : {None, '.fits*', '.fits','.fits.gz'}
         The file extension used to search for files.
         If None, the value defaults to the user or package .toml value.
@@ -94,9 +82,13 @@ def pyspextool_setup(
     verbose : {None, True, False}
         If True, sets the logging level to INFO and lots of information
         will be printed to the screen.
-        If False, sets the logging level to ERROR and Only important
-        information will be printed to the screen.
+        If False, sets the logging level to WARNING so only warnings and
+        errors will be printed to the screen.
         If None, the value defaults to the user or package .toml value.
+
+    debug : {False, True}
+        If True, sets the logging level to DEBUG, overriding `verbose`.
+        Intended for troubleshooting; produces a great deal of output.
 
     qa_show : {None, False, True}
         If True, displays the quality assurance plots to the screen.
@@ -150,9 +142,14 @@ def pyspextool_setup(
     check_parameter('pyspextool_setup', 'qa_path', 
                     qa_path, ['NoneType', 'str'])
 
+    check_parameter('pyspextool_setup', 'toml_path', 
+                    toml_path, ['NoneType', 'str'])
+
     check_parameter('pyspextool_setup', 'raw_fits_extension', 
                     raw_fits_extension, ['str','NoneType'], 
                     possible_values=[None, '.fits*', '.fits','.fits.gz'])
+
+    check_parameter('pyspextool_setup', 'debug', debug, 'bool')
 
     check_parameter('pyspextool_setup', 'qa_show', 
                     qa_show, ['bool','NoneType'])
@@ -173,20 +170,17 @@ def pyspextool_setup(
     # fmt: on
 
     #
-    # Report what you are doing
-    #
-
-    message = " pySpextool Setup"
-    logger.info(message + "\n" + "-" * (len(message) + 5) + "\n")
-    # logger.debug(
-    #     f"Logger level: {logging.getLevelName(logger.getEffectiveLevel()) }"
-    # )
-
-    #
     # Get the package path
     #
 
     setup.state["package_path"] = str(files("pyspextool"))
+
+    #
+    # Set the paths
+    #
+
+    _set_paths(raw_path, cal_path, proc_path, qa_path, toml_path)
+    logger.info(" Paths set")
 
     #
     # Load the parameters.toml and user.toml (TBD) files, merge, and
@@ -209,24 +203,31 @@ def pyspextool_setup(
     # Set up verbose scale and logging
     #
 
-    if setup.state["toml_parameters"]["setup"]["verbose"] is True:
-        logger.setLevel(logging.INFO)
+    setup.state["debug"] = debug
+
+    if debug is True:
+        logging.getLogger("pyspextool").setLevel(logging.DEBUG)
+
+    elif setup.state["toml_parameters"]["setup"]["verbose"] is True:
+        logging.getLogger("pyspextool").setLevel(logging.INFO)
 
     elif setup.state["toml_parameters"]["setup"]["verbose"] is False:
-        logger.setLevel(logging.ERROR)
+        logging.getLogger("pyspextool").setLevel(logging.WARNING)
+
+    #
+    # Report what you are doing (after the level is set, so verbose=False
+    # silences it)
+    #
+
+    message = " pySpextool Setup"
+    logger.info(message + "\n" + "-" * (len(message) + 5) + "\n")
 
     logger.info(
         f" Verbose set to { setup.state['toml_parameters']['setup']['verbose']}. \n"
         f" Logging level set to {logging.getLevelName(logger.getEffectiveLevel()) }"
     )
 
-    #
-    # Set the paths
-    #
 
-    _set_paths(raw_path, cal_path, proc_path, qa_path)
-
-    logger.info(" Paths set")
 
     _set_instrument()
 
@@ -251,6 +252,7 @@ def pyspextool_setup(
     QA Write: {setup.state['toml_parameters']['setup']['qa_write']}
     QA Extension: {setup.state['toml_parameters']['setup']['plot']['qa_extension']}
     Verbose: {setup.state['toml_parameters']['setup']['verbose']}
+    Debug: {setup.state['debug']}
     Version: {setup.state['version']}
     """
 
@@ -284,8 +286,8 @@ def _load_parameters(
     verbose : {None, True, False}
         If True, sets the logging level to INFO and lots of information
         will be printed to the screen.
-        If False, sets the logging level to ERROR and Only important
-        information will be printed to the screen.
+        If False, sets the logging level to WARNING so only warnings and
+        errors will be printed to the screen.
         If None, the value defaults to the user or package .toml value.
 
     qa_show : {None, False, True}
@@ -322,12 +324,41 @@ def _load_parameters(
     # Load the package toml file with default parameters
     #
 
-    fullpath = os.path.join(setup.state["package_path"], "parameters.toml")
+    default_fullpath = os.path.join(setup.state["package_path"], "parameters.toml")
 
-    with open(fullpath, "rb") as f:
+    with open(default_fullpath, "rb") as f:
         default_toml = tomllib.load(f)
 
+    default_toml = {"toml_fullpath": default_fullpath, **default_toml}
+
     # Here is where you will load the user toml dictionary.
+
+    if setup.state['toml_path'] is not None:
+
+        # Check to see if there is a user toml.
+
+        user_fullpath = os.path.join(setup.state["toml_path"], "parameters.toml")
+        user_fullpath = check_file(user_fullpath, raise_error=False)
+
+        if user_fullpath is not None:
+
+            # There is a user toml.  
+        
+            with open(user_fullpath, "rb") as f:
+                user_toml = tomllib.load(f)
+
+                user_toml = {"toml_fullpath": user_fullpath, **user_toml}
+
+            default_toml = toml.compare_toml_dictionaries(
+                default_toml,
+                user_toml,
+            )
+
+        else:
+
+            message = "There is no user toml file called parameters.toml in "+setup.state["toml_path"]
+            logger.info(message)
+
 
     # Here is where you will compare and merge the two.
 
@@ -346,33 +377,9 @@ def _load_parameters(
         {"setup.qa_showscale": qa_showscale},
     )
 
-    # Store the modified toml file.
+#    # Store the modified toml file.
 
-    setup.state["toml_parameters"] = {"toml_fullpath": fullpath, **result}
-
-#    if raw_path is not None:
-#        raw_path = check_path(raw_path, make_absolute=True)
-#    setup.state["raw_path"] = raw_path
-#    logger.debug(f"Set raw_path to {raw_path}")
-#
-#    if cal_path is not None:
-#        cal_path = check_path(cal_path, make_absolute=True)
-#    setup.state["cal_path"] = cal_path
-#    logger.debug(f"Set cal_path to {cal_path}")
-#
-#    if proc_path is not None:
-#        proc_path = check_path(proc_path, make_absolute=True)
-#    setup.state["proc_path"] = proc_path
-#    logger.debug(f"Set proc_path to {proc_path}")
-#
-#    if qa_path is not None:
-#        qa_path = check_path(qa_path, make_absolute=True)
-#    setup.state["qa_path"] = qa_path
-#    logger.debug(f"Set qa_path to {qa_path}")
-
-#    #
-#    # Now ensure that `raw_path` does not equal any of the other paths
-#    #
+    setup.state["toml_parameters"] = result
 
     # Now store the ones that will not be changed every again.
 
@@ -487,6 +494,7 @@ def _set_paths(
     cal_path: str,
     proc_path: str,
     qa_path: str,
+    toml_path:str,
     default: str = "./",
 ) -> None:
     """
@@ -506,6 +514,9 @@ def _set_paths(
     qa_path : str, optional
         The path to the quality assurance plots directory.
 
+    toml_path : str, optional
+        The path to the user toml files.
+
     Returns
     -------
     None
@@ -515,6 +526,7 @@ def _set_paths(
         setup.state["cal_path"]
         setup.state["proc_path"]
         setup.state["qa_path"]
+        setup.state["toml_path"]
 
 
     """
@@ -549,11 +561,19 @@ def _set_paths(
     setup.state["qa_path"] = qa_path
     logger.debug(f"Set qa_path to {qa_path}")
 
+    if toml_path is not None:
+        toml_path = check_path(toml_path, make_absolute=True)
+
+    setup.state["toml_path"] = toml_path
+    logger.debug(f"Set toml_path to {toml_path}")
+
+
     #
     # Now ensure that `raw_path` does not equal any of the other paths
     #
 
     if setup.state["raw_path"] is not None:
+
         if setup.state["raw_path"] == setup.state["cal_path"]:
             message = (
                 "The parameter `raw_path` cannot be the same as the "
@@ -574,6 +594,14 @@ def _set_paths(
                 + "parameter `qa_path`."
             )
             raise pySpextoolError(message)
+
+        if setup.state["raw_path"] == setup.state["toml_path"]:
+            message = (
+                "The parameter `raw_path` cannot be the same as the "
+                + "parameter `toml_path`."
+            )
+            raise pySpextoolError(message)
+
 
 
 def _set_plotinfo():
